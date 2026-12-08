@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pinky · a reactive Gherkin game</title>
+  </head>
+  <body>
+    <main id="app">
+      <header class="topbar">
+        <h1>Pinky</h1>
+        <p class="tagline">An RxJS game grown from Gherkin scenarios</p>
+        <div class="hud">
+          <span class="hud-label">Score</span>
+          <output id="score" aria-live="polite">0</output>
+          <button id="mute" type="button" aria-pressed="false">🔊 Sound on</button>
+        </div>
+      </header>
+
+      <div class="stage-wrap">
+        <canvas id="stage" width="800" height="400" aria-label="Pinky galloping through a pink world"></canvas>
+        <p id="hint" class="hint">Press <kbd>Space</kbd> or tap to jump</p>
+      </div>
+
+      <aside class="scenarios" aria-label="Scenarios">
+        <h2>Scenarios</h2>
+        <ol>
+          <li data-scenario="jumping">
+            <strong>Jumping</strong>
+            <span>When the space key is pressed, I jump and the jump sound is played.</span>
+          </li>
+          <li data-scenario="gravity">
+            <strong>Gravity</strong>
+            <span>When time advances, gravity accelerates me downwards.</span>
+          </li>
+          <li data-scenario="landing">
+            <strong>Landing</strong>
+            <span>When I hit the ground, I stop falling.</span>
+          </li>
+          <li data-scenario="collecting-a-coin">
+            <strong>Collecting a coin</strong>
+            <span>When I touch a coin, I collect it, my score increases and the collection sound is played.</span>
+          </li>
+        </ol>
+        <p class="aside-note">Each scenario lights up as it happens. Press <kbd>M</kbd> to toggle sound.</p>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

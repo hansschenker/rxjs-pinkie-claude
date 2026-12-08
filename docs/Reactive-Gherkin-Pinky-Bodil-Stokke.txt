@@ -1,0 +1,26 @@
+Scenario Jumping
+As Pinky
+Given that I am standing on the ground
+When the space key is pressed
+Then I jump
+And the jump sound is played
+
+Scenario Gravity
+As Pinky
+Given that I am Bound to Gravity
+When time advances
+Then gravity accelerates me downwards
+
+Scenario Landing
+As Pinky
+Given that I am falling
+When I hit the ground
+Then I stop falling
+
+Scenario Collecting a coin
+As Pinky
+Given that a coin is available
+When I touch the coin
+Then I collect the coin
+And my score increases
+And the collection sound is played

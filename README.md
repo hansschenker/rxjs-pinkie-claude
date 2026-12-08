@@ -2,12 +2,14 @@
 
 A tiny side-scrolling game written in TypeScript and RxJS, grown from Gherkin scenarios:
 the four in [`docs/Reactive-Gherkin-Pinky-Bodil-Stokke.txt`](docs/Reactive-Gherkin-Pinky-Bodil-Stokke.txt)
-(after Bodil Stokke's "Reactive Game Development for the Discerning Hipster") and three more
-about obstacles in [`docs/Reactive-Gherkin-Pinky-Obstacles.txt`](docs/Reactive-Gherkin-Pinky-Obstacles.txt).
+(after Bodil Stokke's "Reactive Game Development for the Discerning Hipster"), three more
+about obstacles in [`docs/Reactive-Gherkin-Pinky-Obstacles.txt`](docs/Reactive-Gherkin-Pinky-Obstacles.txt)
+and three about the start screen in [`docs/Reactive-Gherkin-Pinky-Start-Screen.txt`](docs/Reactive-Gherkin-Pinky-Start-Screen.txt).
 
-Pinky, a pink pony, gallops through a magenta world. Press **Space** (or tap the stage)
-to jump over thorn bushes and collect coins. Run into a bush and the game is over; press
-Space again to try for a better score. Each scenario lights up in the panel as it happens.
+Pinky, a pink pony, gallops through a magenta world. Press **Play**, then **Space** (or tap
+the stage) to jump over thorn bushes and collect coins. Run into a bush and the game is over;
+press Play again or Space to try for a better score. Each scenario lights up in the panel as
+it happens.
 
 **Play it:** https://netxpert.ch/rxjs-pinkie-claude/ (deployed to GitHub Pages by
 `.github/workflows/deploy.yml` on every push to `main`).
@@ -21,12 +23,14 @@ npm test           # Vitest: the Gherkin scenarios as executable tests
 npm run build      # tsc type-check + Vite production build
 ```
 
-Controls: **Space** / tap to jump (and to restart after a crash), **M** to toggle sound.
+Controls: **Play** button (Enter or Space while it has focus) to start, **Space** / tap to
+jump (and to restart after a crash), **M** to toggle sound.
 
 ## The scenarios are the spec, the code and the tests
 
 | Scenario                  | Pure function                              | Executable test                                    |
 | ------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| Starting the game         | `requestStart()` in `src/game/world.ts`    | `src/scenarios/starting-the-game.scenario.test.ts` |
 | Jumping                   | `jump()` in `src/game/pinky.ts`            | `src/scenarios/jumping.scenario.test.ts`           |
 | Gravity                   | `applyGravity()` in `src/game/pinky.ts`    | `src/scenarios/gravity.scenario.test.ts`           |
 | Landing                   | `land()` in `src/game/pinky.ts`            | `src/scenarios/landing.scenario.test.ts`           |

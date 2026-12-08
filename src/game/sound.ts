@@ -26,6 +26,7 @@ export function withSoundEffects(sounds: Sounds): MonoTypeOperatorFunction<GameE
       case 'crashed':
         sounds.crash();
         break;
+      case 'started':
       case 'landed':
       case 'obstacle-cleared':
       case 'restarted':

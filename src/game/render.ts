@@ -8,7 +8,7 @@ import {
   STAGE_WIDTH,
 } from './constants.ts';
 import type { Coin, Obstacle, Pinky, World } from './types.ts';
-import { isGameOver } from './world.ts';
+import { isGameOver, isWaitingToStart } from './world.ts';
 
 /** Material Pink, with #C2185B (Pink 700) as the accent. */
 const palette = {
@@ -45,7 +45,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     drawGround(ctx, world.distance);
     for (const obstacle of world.obstacles) drawObstacle(ctx, obstacle);
     for (const coin of world.coins) drawCoin(ctx, coin, world.time);
-    drawPinky(ctx, world.pinky, world.time, isGameOver(world));
+    drawPinky(ctx, world.pinky, world.time, poseOf(world));
     if (isGameOver(world)) {
       ctx.fillStyle = palette.crashVeil;
       ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
@@ -147,15 +147,20 @@ const LEGS: readonly { dx: number; phase: number }[] = [
   { dx: 46, phase: 0 },
 ];
 
-function drawPinky(
-  ctx: CanvasRenderingContext2D,
-  pinky: Pinky,
-  time: number,
-  crashed: boolean,
-): void {
+/** How Pinky carries herself: still on the start screen, galloping, in the air, or knocked over. */
+type Pose = 'idle' | 'galloping' | 'airborne' | 'crashed';
+
+function poseOf(world: World): Pose {
+  if (isGameOver(world)) return 'crashed';
+  if (!world.pinky.grounded) return 'airborne';
+  return isWaitingToStart(world) ? 'idle' : 'galloping';
+}
+
+function drawPinky(ctx: CanvasRenderingContext2D, pinky: Pinky, time: number, pose: Pose): void {
   const x = PINKY_X;
   const top = GROUND_Y - PINKY_HEIGHT - pinky.y;
   const gallop = time * 16;
+  const crashed = pose === 'crashed';
 
   ctx.save();
   if (crashed) {
@@ -175,8 +180,8 @@ function drawPinky(
 
   // Legs (drawn before the body so the body covers their tops)
   for (const leg of LEGS) {
-    const lift = pinky.grounded && !crashed ? Math.max(0, Math.sin(gallop + leg.phase)) * 6 : 0;
-    const splay = pinky.grounded && !crashed ? 0 : leg.dx < 30 ? -4 : 4;
+    const lift = pose === 'galloping' ? Math.max(0, Math.sin(gallop + leg.phase)) * 6 : 0;
+    const splay = pose === 'airborne' || crashed ? (leg.dx < 30 ? -4 : 4) : 0;
     const legX = x + leg.dx + splay;
     const legHeight = PINKY_HEIGHT - 36 - lift;
     ctx.fillStyle = palette.body;

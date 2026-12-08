@@ -5,6 +5,8 @@ import { initialWorld, reduceWorld } from './world.ts';
 export interface GameInputs {
   /** Elapsed seconds per frame. */
   readonly tick$: Observable<number>;
+  /** Emits whenever the player presses play (on the start screen or after a crash). */
+  readonly start$: Observable<unknown>;
   /** Emits whenever the player asks Pinky to jump (or, after a crash, to try again). */
   readonly jump$: Observable<unknown>;
   /** Coins entering the world. */
@@ -27,6 +29,7 @@ export interface Game {
 export function createGame(inputs: GameInputs, initial: World = initialWorld): Game {
   const actions$ = merge(
     inputs.tick$.pipe(map((dt): GameAction => ({ type: 'tick', dt }))),
+    inputs.start$.pipe(map((): GameAction => ({ type: 'start' }))),
     inputs.jump$.pipe(map((): GameAction => ({ type: 'jump' }))),
     inputs.coinSpawn$.pipe(map((coin): GameAction => ({ type: 'spawn-coin', coin }))),
     inputs.obstacleSpawn$.pipe(

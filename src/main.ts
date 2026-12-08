@@ -12,11 +12,11 @@ import {
 import { createClock } from './game/clock.ts';
 import { createCoinSpawner } from './game/coins.ts';
 import { createGame } from './game/game.ts';
-import { createJumpInput, createMuteToggle } from './game/input.ts';
+import { createJumpInput, createMuteToggle, createStartInput } from './game/input.ts';
 import { createObstacleSpawner } from './game/obstacles.ts';
 import { createRenderer } from './game/render.ts';
 import { createWebAudioSounds, withSoundEffects } from './game/sound.ts';
-import type { GameEvent } from './game/types.ts';
+import type { GameEvent, GameStatus } from './game/types.ts';
 import { isGameOver } from './game/world.ts';
 
 function mustFind<T extends Element>(selector: string): T {
@@ -28,8 +28,11 @@ function mustFind<T extends Element>(selector: string): T {
 const canvas = mustFind<HTMLCanvasElement>('#stage');
 const scoreOutput = mustFind<HTMLOutputElement>('#score');
 const bestOutput = mustFind<HTMLOutputElement>('#best');
+const startScreen = mustFind<HTMLElement>('#start');
+const playButton = mustFind<HTMLButtonElement>('#play');
 const hint = mustFind<HTMLElement>('#hint');
 const gameOver = mustFind<HTMLElement>('#gameover');
+const playAgainButton = mustFind<HTMLButtonElement>('#play-again');
 const finalScore = mustFind<HTMLElement>('#final-score');
 const muteButton = mustFind<HTMLButtonElement>('#mute');
 const gravityItem = mustFind<HTMLElement>('[data-scenario="gravity"]');
@@ -39,6 +42,7 @@ const gravityItem = mustFind<HTMLElement>('[data-scenario="gravity"]');
 const tick$ = createClock();
 const game = createGame({
   tick$,
+  start$: createStartInput(playButton, playAgainButton),
   jump$: createJumpInput(document, canvas),
   coinSpawn$: createCoinSpawner(tick$),
   obstacleSpawn$: createObstacleSpawner(tick$),
@@ -49,6 +53,18 @@ const muted$ = createMuteToggle(document, muteButton);
 
 // Draw every frame.
 game.world$.subscribe(createRenderer(canvas));
+
+const status$ = game.world$.pipe(
+  map((world): GameStatus['kind'] => world.status.kind),
+  distinctUntilChanged(),
+);
+
+// The start screen shows until play is pressed; its button takes focus so Enter or Space starts.
+status$.subscribe((kind) => {
+  startScreen.hidden = kind !== 'ready';
+  if (kind === 'ready') playButton.focus();
+  else playButton.blur();
+});
 
 // Update the score only when it changes, and remember the best one.
 const score$ = game.world$.pipe(
@@ -77,7 +93,12 @@ game.world$
   )
   .subscribe((score) => {
     gameOver.hidden = score === null;
-    if (score !== null) finalScore.textContent = String(score);
+    if (score === null) {
+      playAgainButton.blur();
+    } else {
+      finalScore.textContent = String(score);
+      playAgainButton.focus();
+    }
   });
 
 // Play sounds for events, unless muted.
@@ -93,9 +114,11 @@ game.events$
 muted$.subscribe((muted) => {
   muteButton.textContent = muted ? '🔇 Sound off' : '🔊 Sound on';
   muteButton.setAttribute('aria-pressed', String(muted));
+  // Give Space back to the game after the button has been clicked.
+  muteButton.blur();
 });
 
-// Show the hint until the player has jumped once, and never over the game-over card.
+// Show the jump hint during play until the player has jumped once.
 const jumpedOnce$ = game.events$.pipe(
   filter((event) => event.type === 'jumped'),
   take(1),
@@ -103,9 +126,9 @@ const jumpedOnce$ = game.events$.pipe(
   startWith(false),
 );
 
-combineLatest([jumpedOnce$, game.world$.pipe(map(isGameOver), distinctUntilChanged())])
+combineLatest([jumpedOnce$, status$])
   .pipe(
-    map(([jumped, over]) => jumped || over),
+    map(([jumped, kind]) => jumped || kind !== 'running'),
     distinctUntilChanged(),
   )
   .subscribe((hide) => {
@@ -114,6 +137,7 @@ combineLatest([jumpedOnce$, game.world$.pipe(map(isGameOver), distinctUntilChang
 
 // Light up each scenario in the panel as it plays out.
 const scenarioFor: Record<GameEvent['type'], string> = {
+  started: 'starting-the-game',
   jumped: 'jumping',
   landed: 'landing',
   'coin-collected': 'collecting-a-coin',

@@ -1,0 +1,19 @@
+Scenario Starting the game
+As Pinky
+Given that the game is waiting to start
+When the play button is pressed
+Then the game starts
+And I start galloping
+
+Scenario Waiting to start
+As Pinky
+Given that the game is waiting to start
+When time advances
+Then nothing comes towards me
+And I am still standing on the ground
+
+Scenario Playing again
+As Pinky
+Given that the game is over
+When the play button is pressed
+Then a new game starts

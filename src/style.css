@@ -166,6 +166,46 @@ body {
   margin: 0.25rem 0;
 }
 
+.overlay-start {
+  top: 46%;
+  width: min(90%, 400px);
+  padding-bottom: 1.5rem;
+}
+
+.overlay-start .overlay-title {
+  font-size: 2.5rem;
+  letter-spacing: -0.02em;
+}
+
+.play {
+  pointer-events: auto;
+  margin: 0.75rem 0 0.5rem;
+  padding: 0.6rem 1.8rem;
+  font: 700 1.1rem/1 var(--sans);
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -6px rgba(194, 24, 91, 0.6);
+  transition:
+    transform 0.1s ease,
+    background-color 0.15s ease;
+}
+
+.play:hover {
+  background: var(--accent-dark);
+}
+
+.play:active {
+  transform: scale(0.96);
+}
+
+.play:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
 .overlay-title {
   font-size: 1.75rem;
   font-weight: 800;

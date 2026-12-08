@@ -31,13 +31,18 @@ export interface Obstacle {
   readonly height: number;
 }
 
-/** Whether the game is being played or has ended in a crash (at the given game time). */
+/**
+ * Where the game is: waiting on the start screen, being played, or ended in a crash
+ * (at the given game time).
+ */
 export type GameStatus =
+  | { readonly kind: 'ready' }
   | { readonly kind: 'running' }
   | { readonly kind: 'crashed'; readonly at: number };
 
 /** Something that happened during a single step of the world. Sounds and UI react to these. */
 export type GameEvent =
+  | { readonly type: 'started' }
   | { readonly type: 'jumped' }
   | { readonly type: 'landed' }
   | { readonly type: 'coin-collected'; readonly coin: Coin }
@@ -48,6 +53,7 @@ export type GameEvent =
 /** Inputs that drive the world forward. */
 export type GameAction =
   | { readonly type: 'tick'; readonly dt: number }
+  | { readonly type: 'start' }
   | { readonly type: 'jump' }
   | { readonly type: 'spawn-coin'; readonly coin: Coin }
   | { readonly type: 'spawn-obstacle'; readonly obstacle: Obstacle };

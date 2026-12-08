@@ -9,6 +9,9 @@ Pinky, a pink pony, gallops through a magenta world. Press **Space** (or tap the
 to jump over thorn bushes and collect coins. Run into a bush and the game is over; press
 Space again to try for a better score. Each scenario lights up in the panel as it happens.
 
+**Play it:** https://netxpert.ch/rxjs-pinkie-claude/ (deployed to GitHub Pages by
+`.github/workflows/deploy.yml` on every push to `main`).
+
 ## Run it
 
 ```sh

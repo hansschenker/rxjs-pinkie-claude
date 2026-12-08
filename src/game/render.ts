@@ -2,11 +2,13 @@ import {
   COIN_RADIUS,
   GROUND_Y,
   PINKY_HEIGHT,
+  PINKY_WIDTH,
   PINKY_X,
   STAGE_HEIGHT,
   STAGE_WIDTH,
 } from './constants.ts';
-import type { Coin, Pinky, World } from './types.ts';
+import type { Coin, Obstacle, Pinky, World } from './types.ts';
+import { isGameOver } from './world.ts';
 
 /** Material Pink, with #C2185B (Pink 700) as the accent. */
 const palette = {
@@ -24,6 +26,9 @@ const palette = {
   coin: '#FFC107',
   coinEdge: '#FF8F00',
   coinShine: '#FFECB3',
+  obstacle: '#4A0A24',
+  obstacleEdge: '#E91E63',
+  crashVeil: 'rgba(136, 14, 79, 0.18)',
 } as const;
 
 export type Renderer = (world: World) => void;
@@ -38,8 +43,13 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     drawSky(ctx);
     drawClouds(ctx, world.distance);
     drawGround(ctx, world.distance);
+    for (const obstacle of world.obstacles) drawObstacle(ctx, obstacle);
     for (const coin of world.coins) drawCoin(ctx, coin, world.time);
-    drawPinky(ctx, world.pinky, world.time);
+    drawPinky(ctx, world.pinky, world.time, isGameOver(world));
+    if (isGameOver(world)) {
+      ctx.fillStyle = palette.crashVeil;
+      ctx.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+    }
   };
 }
 
@@ -87,6 +97,27 @@ function drawGround(ctx: CanvasRenderingContext2D, distance: number): void {
   }
 }
 
+/** A thorn bush: a jagged silhouette standing on the ground line. */
+function drawObstacle(ctx: CanvasRenderingContext2D, obstacle: Obstacle): void {
+  const { x, width, height } = obstacle;
+  const base = GROUND_Y + 2;
+
+  ctx.beginPath();
+  ctx.moveTo(x, base);
+  ctx.lineTo(x + width * 0.18, base - height * 0.62);
+  ctx.lineTo(x + width * 0.34, base - height * 0.36);
+  ctx.lineTo(x + width * 0.5, base - height);
+  ctx.lineTo(x + width * 0.66, base - height * 0.42);
+  ctx.lineTo(x + width * 0.82, base - height * 0.72);
+  ctx.lineTo(x + width, base);
+  ctx.closePath();
+  ctx.fillStyle = palette.obstacle;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = palette.obstacleEdge;
+  ctx.stroke();
+}
+
 function drawCoin(ctx: CanvasRenderingContext2D, coin: Coin, time: number): void {
   const cx = coin.x;
   const cy = GROUND_Y - coin.y;
@@ -116,10 +147,25 @@ const LEGS: readonly { dx: number; phase: number }[] = [
   { dx: 46, phase: 0 },
 ];
 
-function drawPinky(ctx: CanvasRenderingContext2D, pinky: Pinky, time: number): void {
+function drawPinky(
+  ctx: CanvasRenderingContext2D,
+  pinky: Pinky,
+  time: number,
+  crashed: boolean,
+): void {
   const x = PINKY_X;
   const top = GROUND_Y - PINKY_HEIGHT - pinky.y;
   const gallop = time * 16;
+
+  ctx.save();
+  if (crashed) {
+    // Knocked back on her haunches.
+    const cx = x + PINKY_WIDTH / 2;
+    const cy = top + PINKY_HEIGHT;
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.45);
+    ctx.translate(-cx, -cy);
+  }
 
   // Tail
   ctx.fillStyle = palette.mane;
@@ -129,8 +175,8 @@ function drawPinky(ctx: CanvasRenderingContext2D, pinky: Pinky, time: number): v
 
   // Legs (drawn before the body so the body covers their tops)
   for (const leg of LEGS) {
-    const lift = pinky.grounded ? Math.max(0, Math.sin(gallop + leg.phase)) * 6 : 0;
-    const splay = pinky.grounded ? 0 : leg.dx < 30 ? -4 : 4;
+    const lift = pinky.grounded && !crashed ? Math.max(0, Math.sin(gallop + leg.phase)) * 6 : 0;
+    const splay = pinky.grounded && !crashed ? 0 : leg.dx < 30 ? -4 : 4;
     const legX = x + leg.dx + splay;
     const legHeight = PINKY_HEIGHT - 36 - lift;
     ctx.fillStyle = palette.body;
@@ -158,15 +204,28 @@ function drawPinky(ctx: CanvasRenderingContext2D, pinky: Pinky, time: number): v
   roundRect(ctx, x + 34, top + 2, 16, 12, 6);
   roundRect(ctx, x + 32, top + 10, 10, 18, 5);
 
-  // Eye
-  ctx.fillStyle = palette.eyeWhite;
-  ctx.beginPath();
-  ctx.arc(x + 55, top + 15, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = palette.eye;
-  ctx.beginPath();
-  ctx.arc(x + 56, top + 15, 1.8, 0, Math.PI * 2);
-  ctx.fill();
+  // Eye: open while running, a little cross after a crash
+  if (crashed) {
+    ctx.strokeStyle = palette.eye;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x + 52.5, top + 12);
+    ctx.lineTo(x + 58.5, top + 18);
+    ctx.moveTo(x + 58.5, top + 12);
+    ctx.lineTo(x + 52.5, top + 18);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = palette.eyeWhite;
+    ctx.beginPath();
+    ctx.arc(x + 55, top + 15, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = palette.eye;
+    ctx.beginPath();
+    ctx.arc(x + 56, top + 15, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
 }
 
 function roundRect(

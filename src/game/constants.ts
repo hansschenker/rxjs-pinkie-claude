@@ -32,3 +32,28 @@ export const COIN_HEIGHTS: readonly number[] = [24, 72, 112];
 /** Time between coin spawns, in seconds. */
 export const COIN_GAP_MIN = 0.9;
 export const COIN_GAP_MAX = 2.2;
+
+/**
+ * The part of Pinky that can hit an obstacle: a box inset from her sprite so a
+ * brushed snout or tail does not count as a crash.
+ */
+export const PINKY_HITBOX_INSET = 12;
+export const PINKY_HITBOX_WIDTH = 44;
+export const PINKY_HITBOX_HEIGHT = 46;
+
+/** Obstacles enter the world just off the right edge of the stage. */
+export const OBSTACLE_SPAWN_X = STAGE_WIDTH + 40;
+
+/** Possible obstacle footprints, in pixels. All are clearable with a single jump. */
+export const OBSTACLE_SIZES: readonly { readonly width: number; readonly height: number }[] = [
+  { width: 24, height: 28 },
+  { width: 30, height: 36 },
+  { width: 36, height: 44 },
+];
+
+/** Time between obstacle spawns, in seconds. Long enough to land and jump again. */
+export const OBSTACLE_GAP_MIN = 1.6;
+export const OBSTACLE_GAP_MAX = 3.2;
+
+/** How long after a crash Pinky ignores the jump key, so a frantic press does not restart at once. */
+export const RESTART_DELAY = 0.75;

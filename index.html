@@ -14,16 +14,23 @@
         <div class="hud">
           <span class="hud-label">Score</span>
           <output id="score" aria-live="polite">0</output>
+          <span class="hud-label">Best</span>
+          <output id="best">0</output>
           <button id="mute" type="button" aria-pressed="false">🔊 Sound on</button>
         </div>
       </header>
 
       <div class="stage-wrap">
         <canvas id="stage" width="800" height="400" aria-label="Pinky galloping through a pink world"></canvas>
-        <p id="hint" class="hint">Press <kbd>Space</kbd> or tap to jump</p>
+        <p id="hint" class="hint">Press <kbd>Space</kbd> or tap to jump over the thorns</p>
+        <div id="gameover" class="overlay" hidden>
+          <p class="overlay-title">Ouch!</p>
+          <p>Pinky ran into a thorn bush with <strong id="final-score">0</strong> coins.</p>
+          <p class="overlay-hint">Press <kbd>Space</kbd> or tap to try again</p>
+        </div>
       </div>
 
-      <aside class="scenarios" aria-label="Scenarios">
+      <section class="scenarios" aria-label="Scenarios">
         <h2>Scenarios</h2>
         <ol>
           <li data-scenario="jumping">
@@ -42,9 +49,21 @@
             <strong>Collecting a coin</strong>
             <span>When I touch a coin, I collect it, my score increases and the collection sound is played.</span>
           </li>
+          <li data-scenario="jumping-over-an-obstacle">
+            <strong>Jumping over an obstacle</strong>
+            <span>When I jump over an obstacle, I clear it and keep running.</span>
+          </li>
+          <li data-scenario="hitting-an-obstacle">
+            <strong>Hitting an obstacle</strong>
+            <span>When I run into an obstacle, I crash, the crash sound is played and the game is over.</span>
+          </li>
+          <li data-scenario="trying-again">
+            <strong>Trying again</strong>
+            <span>When the game is over and the space key is pressed, a new game starts.</span>
+          </li>
         </ol>
         <p class="aside-note">Each scenario lights up as it happens. Press <kbd>M</kbd> to toggle sound.</p>
-      </aside>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

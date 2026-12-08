@@ -1,0 +1,21 @@
+Scenario Jumping over an obstacle
+As Pinky
+Given that an obstacle is ahead of me
+When I jump over it
+Then I clear the obstacle
+And I keep running
+
+Scenario Hitting an obstacle
+As Pinky
+Given that an obstacle is ahead of me
+When I run into it
+Then I crash
+And the crash sound is played
+And the game is over
+
+Scenario Trying again
+As Pinky
+Given that the game is over
+When the space key is pressed
+Then a new game starts
+And my score starts from zero

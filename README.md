@@ -1,11 +1,13 @@
 # Pinky — a reactive Gherkin game
 
-A tiny side-scrolling game written in TypeScript and RxJS, grown from the four Gherkin
-scenarios in [`docs/Reactive-Gherkin-Pinky-Bodil-Stokke.txt`](docs/Reactive-Gherkin-Pinky-Bodil-Stokke.txt)
-(after Bodil Stokke's "Reactive Game Development for the Discerning Hipster").
+A tiny side-scrolling game written in TypeScript and RxJS, grown from Gherkin scenarios:
+the four in [`docs/Reactive-Gherkin-Pinky-Bodil-Stokke.txt`](docs/Reactive-Gherkin-Pinky-Bodil-Stokke.txt)
+(after Bodil Stokke's "Reactive Game Development for the Discerning Hipster") and three more
+about obstacles in [`docs/Reactive-Gherkin-Pinky-Obstacles.txt`](docs/Reactive-Gherkin-Pinky-Obstacles.txt).
 
 Pinky, a pink pony, gallops through a magenta world. Press **Space** (or tap the stage)
-to jump, collect coins, and watch each scenario light up in the side panel as it happens.
+to jump over thorn bushes and collect coins. Run into a bush and the game is over; press
+Space again to try for a better score. Each scenario lights up in the panel as it happens.
 
 ## Run it
 
@@ -16,16 +18,19 @@ npm test           # Vitest: the Gherkin scenarios as executable tests
 npm run build      # tsc type-check + Vite production build
 ```
 
-Controls: **Space** / tap to jump, **M** to toggle sound.
+Controls: **Space** / tap to jump (and to restart after a crash), **M** to toggle sound.
 
 ## The scenarios are the spec, the code and the tests
 
-| Scenario (from the doc) | Pure function                               | Executable test                                   |
-| ----------------------- | ------------------------------------------- | ------------------------------------------------- |
-| Jumping                 | `jump()` in `src/game/pinky.ts`             | `src/scenarios/jumping.scenario.test.ts`          |
-| Gravity                 | `applyGravity()` in `src/game/pinky.ts`     | `src/scenarios/gravity.scenario.test.ts`          |
-| Landing                 | `land()` in `src/game/pinky.ts`             | `src/scenarios/landing.scenario.test.ts`          |
-| Collecting a coin       | `touches()` in `src/game/coins.ts`          | `src/scenarios/collecting-a-coin.scenario.test.ts` |
+| Scenario                  | Pure function                              | Executable test                                    |
+| ------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| Jumping                   | `jump()` in `src/game/pinky.ts`            | `src/scenarios/jumping.scenario.test.ts`           |
+| Gravity                   | `applyGravity()` in `src/game/pinky.ts`    | `src/scenarios/gravity.scenario.test.ts`           |
+| Landing                   | `land()` in `src/game/pinky.ts`            | `src/scenarios/landing.scenario.test.ts`           |
+| Collecting a coin         | `touches()` in `src/game/coins.ts`         | `src/scenarios/collecting-a-coin.scenario.test.ts` |
+| Jumping over an obstacle  | `hasPassed()` in `src/game/obstacles.ts`   | `src/scenarios/obstacles.scenario.test.ts`         |
+| Hitting an obstacle       | `collides()` in `src/game/obstacles.ts`    | `src/scenarios/obstacles.scenario.test.ts`         |
+| Trying again              | `requestRestart()` in `src/game/world.ts`  | `src/scenarios/obstacles.scenario.test.ts`         |
 
 The tests use a small Gherkin vocabulary over Vitest (`src/scenarios/gherkin.ts`), so
 `npx vitest run --reporter=verbose` prints the report in Given / When / Then form:
@@ -39,19 +44,21 @@ Scenario: Jumping > As Pinky > Given that I am standing on the ground > When the
 ## How the RxJS pipeline is shaped
 
 ```
-tick$ (animationFrames → dt)  ─┐
-jump$ (Space / pointerdown)   ─┼─▶ merge → actions$ → scan(reduceWorld) → transitions$
-coinSpawn$ (clock-driven)     ─┘                                              │
-                                                       ┌──────────────────────┴───────────────────┐
-                                                       ▼                                          ▼
-                                             world$ (shareReplay 1)                 events$ (mergeMap world.events)
-                                             → canvas renderer                       → Web Audio sounds
-                                             → score HUD                             → scenario panel flashes
+tick$ (animationFrames → dt)   ─┐
+jump$ (Space / pointerdown)    ─┤
+coinSpawn$ (clock-driven)      ─┼─▶ merge → actions$ → scan(reduceWorld) → transitions$
+obstacleSpawn$ (clock-driven)  ─┘                                              │
+                                                        ┌──────────────────────┴───────────────────┐
+                                                        ▼                                          ▼
+                                              world$ (shareReplay 1)                 events$ (mergeMap world.events)
+                                              → canvas renderer                       → Web Audio sounds
+                                              → score, best, game-over card           → scenario panel flashes
 ```
 
 - **`src/game/world.ts`** is a pure reducer. Every emission carries the `events` produced by
-  that one step (`jumped`, `landed`, `coin-collected`), so sounds and UI are derived, not
-  hand-wired.
+  that one step (`jumped`, `landed`, `coin-collected`, `obstacle-cleared`, `crashed`,
+  `restarted`), so sounds and UI are derived, not hand-wired. After a crash the world stands
+  still until the jump key starts a new game.
 - **`src/game/game.ts`** does the wiring: `createGame(inputs)` returns `world$` (state, replayed)
   and `events$` (hot, no replay). Inputs are plain observables, so tests drive the same code
   with `Subject`s and no DOM.

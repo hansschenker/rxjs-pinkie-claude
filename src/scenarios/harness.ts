@@ -2,7 +2,7 @@ import { Subject } from 'rxjs';
 import { vi, type Mock } from 'vitest';
 import { createGame } from '../game/game.ts';
 import { withSoundEffects, type Sounds } from '../game/sound.ts';
-import type { Coin, GameEvent, World } from '../game/types.ts';
+import type { Coin, GameEvent, Obstacle, World } from '../game/types.ts';
 import { initialWorld } from '../game/world.ts';
 
 /** One frame of a steady 60 Hz clock, in seconds. */
@@ -11,6 +11,7 @@ export const FRAME = 1 / 60;
 export interface MockSounds extends Sounds {
   readonly jump: Mock<() => void>;
   readonly coin: Mock<() => void>;
+  readonly crash: Mock<() => void>;
 }
 
 export interface TestGame {
@@ -23,6 +24,7 @@ export interface TestGame {
   readonly world: World;
   pressSpace(): void;
   spawnCoin(coin: Coin): void;
+  spawnObstacle(obstacle: Obstacle): void;
   /** Advances game time in equal steps no larger than `step`. */
   advanceTime(seconds: number, step?: number): void;
 }
@@ -35,9 +37,13 @@ export function createTestGame(overrides: Partial<World> = {}): TestGame {
   const tick$ = new Subject<number>();
   const jump$ = new Subject<void>();
   const coinSpawn$ = new Subject<Coin>();
-  const sounds: MockSounds = { jump: vi.fn(), coin: vi.fn() };
+  const obstacleSpawn$ = new Subject<Obstacle>();
+  const sounds: MockSounds = { jump: vi.fn(), coin: vi.fn(), crash: vi.fn() };
 
-  const game = createGame({ tick$, jump$, coinSpawn$ }, { ...initialWorld, ...overrides });
+  const game = createGame(
+    { tick$, jump$, coinSpawn$, obstacleSpawn$ },
+    { ...initialWorld, ...overrides },
+  );
 
   const history: World[] = [];
   const events: GameEvent[] = [];
@@ -55,6 +61,7 @@ export function createTestGame(overrides: Partial<World> = {}): TestGame {
     },
     pressSpace: () => jump$.next(),
     spawnCoin: (coin) => coinSpawn$.next(coin),
+    spawnObstacle: (obstacle) => obstacleSpawn$.next(obstacle),
     advanceTime: (seconds, step = FRAME) => {
       const steps = Math.max(1, Math.ceil(seconds / step - 1e-9));
       const dt = seconds / steps;

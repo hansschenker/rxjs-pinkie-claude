@@ -4,11 +4,13 @@ import type { GameEvent } from './types.ts';
 export interface Sounds {
   readonly jump: () => void;
   readonly coin: () => void;
+  readonly crash: () => void;
 }
 
 export const silentSounds: Sounds = {
   jump: () => undefined,
   coin: () => undefined,
+  crash: () => undefined,
 };
 
 /** Plays the sound each event calls for and passes the event through untouched. */
@@ -21,7 +23,12 @@ export function withSoundEffects(sounds: Sounds): MonoTypeOperatorFunction<GameE
       case 'coin-collected':
         sounds.coin();
         break;
+      case 'crashed':
+        sounds.crash();
+        break;
       case 'landed':
+      case 'obstacle-cleared':
+      case 'restarted':
         break;
     }
   });
@@ -75,6 +82,10 @@ export function createWebAudioSounds(): Sounds {
     coin: () => {
       play({ type: 'square', from: 988, duration: 0.09, gain: 0.05 });
       play({ type: 'square', from: 1319, start: 0.08, duration: 0.3, gain: 0.05 });
+    },
+    crash: () => {
+      play({ type: 'sawtooth', from: 220, to: 55, duration: 0.4, gain: 0.08 });
+      play({ type: 'square', from: 110, to: 40, start: 0.05, duration: 0.35, gain: 0.05 });
     },
   };
 }

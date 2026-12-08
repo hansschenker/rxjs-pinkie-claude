@@ -1,14 +1,16 @@
 import { map, merge, mergeMap, scan, share, shareReplay, startWith, type Observable } from 'rxjs';
-import type { Coin, GameAction, GameEvent, World } from './types.ts';
+import type { Coin, GameAction, GameEvent, Obstacle, World } from './types.ts';
 import { initialWorld, reduceWorld } from './world.ts';
 
 export interface GameInputs {
   /** Elapsed seconds per frame. */
   readonly tick$: Observable<number>;
-  /** Emits whenever the player asks Pinky to jump. */
+  /** Emits whenever the player asks Pinky to jump (or, after a crash, to try again). */
   readonly jump$: Observable<unknown>;
   /** Coins entering the world. */
   readonly coinSpawn$: Observable<Coin>;
+  /** Obstacles entering the world. */
+  readonly obstacleSpawn$: Observable<Obstacle>;
 }
 
 export interface Game {
@@ -27,6 +29,9 @@ export function createGame(inputs: GameInputs, initial: World = initialWorld): G
     inputs.tick$.pipe(map((dt): GameAction => ({ type: 'tick', dt }))),
     inputs.jump$.pipe(map((): GameAction => ({ type: 'jump' }))),
     inputs.coinSpawn$.pipe(map((coin): GameAction => ({ type: 'spawn-coin', coin }))),
+    inputs.obstacleSpawn$.pipe(
+      map((obstacle): GameAction => ({ type: 'spawn-obstacle', obstacle })),
+    ),
   );
 
   const transitions$ = actions$.pipe(scan(reduceWorld, initial), share());
